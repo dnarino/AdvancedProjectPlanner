@@ -68,3 +68,77 @@ resource_allocation=Task(
     agent=resource_allocation_agent
 )
 
+#Creating the Crew
+crew = Crew(
+    agents=[
+        project_planning_agent,
+        estimation_agent,
+        resource_allocation_agent
+    ],
+    tasks=[
+        task_breakdown,
+        time_resource_estimation,
+        resource_allocation,
+    ],
+    verbose=True,
+
+)
+
+#defining variables
+project = 'Website'
+industry = 'Technology'
+project_objectives = 'Create a website for a small business'
+team_members = """
+- John Doe (Project Manager)
+- Jane Doe (Software Engineer)
+- Bob Smith (Designer)
+- Alice Johnson (QA Engineer)
+- Tom Brown (QA Engineer)
+"""
+project_requirements = """
+- Create a responsive design that works well on desktop tablets and mobile devices
+- Implement a modern material design (google) guidelines, visually appealing user interface with a clean look
+- Develop a user-friendly navigation system with intuitive menu structure
+- Include an "About Us" page highlighting the company's history and values
+- Design a "Services" page showcasing the business's offerings with descriptions
+- Create a "Contact Us" page with a form and integrated map for communication
+- Implement a blog section for sharing industry news and company updates
+- Ensure fast loading times and optimize for search engines (SEO)
+- Integrate social media links and sharing capabilities
+- Include a testimonials section to showcase customer feedback and build trust
+"""
+
+#The given Python dict
+inputs={
+    'project_type': project,
+    'project_objectives': project_objectives,
+    'industry': industry,
+    'team_members': team_members,
+    'project_requirements': project_requirements
+} 
+
+#Run the Crew
+
+result= crew.kickoff(
+    inputs=inputs
+)
+
+#adding metrics and costs
+import pandas as pd
+costs = (0.150 * crew.usage_metrics.prompt_tokens + 0.600 * crew.usage_metrics.completion_tokens) / 1_000_000
+print(f"Total costs: ${costs:.4f}")
+
+# Convert UsageMetrics instance to a DataFrame
+df_usage_metrics = pd.DataFrame([crew.usage_metrics.dict()])
+print(df_usage_metrics)
+#result
+result.pydantic.dict()
+
+#inspect further
+tasks = result.pydantic.dict['tasks']
+df_tasks= pd.DataFrame(tasks)
+
+# Display the DataFrame as an HTML table
+df_tasks.style.set_table_attributes('border="1"').set_caption("Task Details").set_table_styles(
+    [{'selector': 'th, td', 'props': [('font-size', '120%')]}]
+)
