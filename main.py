@@ -53,5 +53,18 @@ resource_allocation_agent =Agent(
     config=agents_config['resource_allocation_agent']
 )
 
+#add Tasks
+task_breakdown=Task(
+    config=tasks_config['task_breakdown'],
+    agent=project_planning_agent
+)
+time_resource_estimation=Task(
+    config=tasks_config['time_resource_estimation'],
+    agent=estimation_agent
+)
 
+resource_allocation=Task(
+    config=tasks_config['resource_allocation'],
+    agent=resource_allocation_agent
+)
 
