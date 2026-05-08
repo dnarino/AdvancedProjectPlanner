@@ -11,6 +11,7 @@ project_planning_agent:
     and strategic thinking have always ensured that projects are
     delivered on time and within scope. Now, you're tasked with
     planning the next groundbreaking {project_type} project.
+  max_iter:4
   allow_delegation: false
   verbose: true
 
@@ -28,6 +29,7 @@ estimation_agent:
     remarkable accuracy.
     Your precision ensures that the {project_type} project remains
     feasible and avoids unnecessary delays or budget overruns.
+  max_iter:4
   allow_delegation: false
   verbose: true
 
@@ -45,5 +47,6 @@ resource_allocation_agent:
     Your strategic thinking ensures that the {project_type} project
     team is utilized to its full potential without overburdening
     any individual.
+  max_iter:4
   allow_delegation: false
   verbose: true

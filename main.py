@@ -2,10 +2,11 @@ from crewai import LLM
 import warnings
 warnings.filterwarnings('ignore')
 #load environment variables
-from dotenv import load_env
 import os
 import yaml
 from crewai import Agent, Task, Crew
+from typing import List
+from pydantic import BaseModel, Field
 
 
 #set openAi model
@@ -14,10 +15,29 @@ llm =LLM(
     api_key=os.getenv("OPENAI_API_KEY")
 )
 #Loading Task and Agents
-configs={}
+
 files={
     'agents':'config/agents.yaml',
     'tasks':'config/tasks.yaml'
  }
+configs={}
+for config_type, file_path in files.items():
+    with open(file_path,'r') as file:
+        configs[config_type] = yaml.safe_load(file)
+        
 
+# Assign loaded configurations to specific variables
+agents_config =configs['agents']
+tasks_config =configs['tasks']
 
+#creating pydantic models 
+class TaskEstimate(BaseModel):
+    task_name:str=Field(..., description="Name of the Task")
+    estimated_time_hours:float=Field(...,description="Estimated hours to complete a tasks")
+    required_resources:list=Field(...,"List of resources needed to complete the task")
+class Milestone(BaseModel):
+    milestone_name:str=Field(...,description="Name of the milestone")
+    tasks:List[str]=Field(...,description="List of task that is needed to achive the milestone")
+class ProjectPlan(BaseModel):
+    task:List[TaskEstimate]
+    Milestone:List[Milestone]
