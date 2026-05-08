@@ -1,3 +1,4 @@
+from crewai import LLM
 import warnings
 warnings.filterwarnings('ignore')
 #load environment variables
@@ -6,8 +7,17 @@ import os
 import yaml
 from crewai import Agent, Task, Crew
 
-def main():
-    os.environ['OPENAI_MODEL_NAME']= 'gpt-4o-mini'
 
-if __name__ == "__main__":
-    main()
+#set openAi model
+llm =LLM(
+    model="openai/gpt-4o-mini",
+    api_key=os.getenv("OPENAI_API_KEY")
+)
+#Loading Task and Agents
+configs={}
+files={
+    'agents':'config/agents.yaml',
+    'tasks':'config/tasks.yaml'
+ }
+
+
