@@ -3,6 +3,7 @@ import warnings
 warnings.filterwarnings('ignore')
 #load environment variables
 import os
+os.environ["CREWAI_TELEMETRY_OPT_OUT"] = "true"
 import yaml
 from crewai import Agent, Task, Crew
 from typing import List
@@ -33,13 +34,13 @@ tasks_config =configs['tasks']
 class TaskEstimate(BaseModel):
     task_name:str=Field(..., description="Name of the Task")
     estimated_time_hours:float=Field(...,description="Estimated hours to complete a tasks")
-    required_resources:list=Field(...,description="List of resources needed to complete the task")
+    required_resources:List[str]=Field(...,description="List of resources needed to complete the task")
 class Milestone(BaseModel):
     milestone_name:str=Field(...,description="Name of the milestone")
     tasks:List[str]=Field(...,description="List of task that is needed to achive the milestone")
 class ProjectPlan(BaseModel):
-    task:List[TaskEstimate]
-    Milestone:List[Milestone]
+    tasks:List[TaskEstimate]
+    milestones:List[Milestone]
 
 # add Agents
 project_planning_agent = Agent(
@@ -65,7 +66,8 @@ time_resource_estimation=Task(
 
 resource_allocation=Task(
     config=tasks_config['resource_allocation'],
-    agent=resource_allocation_agent
+    agent=resource_allocation_agent,
+    output_pydantic=ProjectPlan
 )
 
 #Creating the Crew
@@ -130,15 +132,17 @@ print(f"Total costs: ${costs:.4f}")
 
 # Convert UsageMetrics instance to a DataFrame
 df_usage_metrics = pd.DataFrame([crew.usage_metrics.dict()])
+print("---------------------------------------------------")
 print(df_usage_metrics)
-#result
-result.pydantic.dict()
+# Print the final raw output
+tasks = result.pydantic.dict()['tasks']
+df_tasks = pd.DataFrame(tasks)
 
-#inspect further
-tasks = result.pydantic.dict['tasks']
-df_tasks= pd.DataFrame(tasks)
+print("\n=== TASK DETAILS ===")
+print(df_tasks.to_string())
 
-# Display the DataFrame as an HTML table
-df_tasks.style.set_table_attributes('border="1"').set_caption("Task Details").set_table_styles(
-    [{'selector': 'th, td', 'props': [('font-size', '120%')]}]
-)
+milestones = result.pydantic.dict()['milestones']
+df_milestones = pd.DataFrame(milestones)
+
+print("\n=== MILESTONE DETAILS ===")
+print(df_milestones.to_string())
