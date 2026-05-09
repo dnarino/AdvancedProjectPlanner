@@ -10,10 +10,16 @@ from typing import List
 from pydantic import BaseModel, Field
 
 
+from dotenv import load_dotenv
+load_dotenv()
+
 #set openAi model
 llm =LLM(
-    model="openai/gpt-4o-mini",
-    api_key=os.getenv("OPENAI_API_KEY")
+    #model="openai/gpt-4o-mini",
+    #api_key=os.getenv("OPENAI_API_KEY")
+    model="openai/deepseek-ai/deepseek-v4-pro",
+    api_key=os.getenv("NVIDIA_API_KEY"),
+    base_url="https://integrate.api.nvidia.com/v1"
 )
 #Loading Task and Agents
 
